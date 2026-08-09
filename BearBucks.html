@@ -1,0 +1,464 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bear Bucks — School Rewards Prototype</title>
+<style>
+:root{
+  --brown:#5b3927;--brown2:#7b5439;--gold:#e0ad32;--gold2:#f4d477;
+  --green:#26965a;--red:#d9534f;--blue:#3f6fb5;--purple:#7655b7;
+  --bg:#f3f5f7;--card:#fff;--text:#20242a;--muted:#737982;--line:#e4e7eb;
+  --shadow:0 10px 30px rgba(36,28,22,.08);--radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:250px;background:var(--brown);color:#fff;position:fixed;left:0;top:0;bottom:0;padding:22px 16px;z-index:20;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 26px;font-weight:800;font-size:21px}
+.brand .bear{font-size:30px}.brand span{color:var(--gold)}
+.school{font-size:11px;color:#e7ddd5;margin:-17px 10px 20px}
+.nav-title{text-transform:uppercase;font-size:10px;color:#cdbeb3;letter-spacing:1.2px;margin:14px 10px 8px}
+.nav-btn{width:100%;border:0;background:transparent;color:#eee;text-align:left;padding:12px 13px;border-radius:10px;margin:2px 0;display:flex;align-items:center;gap:12px}
+.nav-btn:hover,.nav-btn.active{background:rgba(255,255,255,.14);color:#fff}
+.nav-btn .ico{width:22px;text-align:center}
+.sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:15px}
+.user-mini{display:flex;align-items:center;gap:10px;padding:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--brown);display:grid;place-items:center;font-weight:800}
+.user-mini small{display:block;color:#d7cbc3}
+.main{margin-left:250px;width:calc(100% - 250px)}
+.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:15}
+.search{display:flex;align-items:center;gap:8px;background:#f4f5f6;border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:310px}
+.search input{border:0;outline:0;background:transparent;width:100%}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px}
+.icon-btn:hover{background:#f5f5f5}
+.page{display:none;padding:30px;max-width:1500px;margin:auto}
+.page.active{display:block}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:25px}
+.page-head h1{font-size:29px;color:var(--brown)}
+.page-head p{color:var(--muted);margin-top:5px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+.btn-primary{background:var(--brown);color:#fff}.btn-primary:hover{background:#452b1e}
+.btn-gold{background:var(--gold);color:#3d261a}.btn-light{background:#f2f3f4;color:#333;border:1px solid var(--line)}
+.btn-green{background:var(--green);color:#fff}.btn-danger{background:var(--red);color:#fff}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.stat{position:relative;overflow:hidden}.stat .label{color:var(--muted);font-size:13px}.stat .value{font-size:31px;font-weight:800;color:var(--brown);margin:7px 0}.stat .delta{font-size:12px;color:var(--green);font-weight:700}.stat .stat-ico{position:absolute;right:18px;top:17px;font-size:32px;opacity:.18}
+.balance-card{background:linear-gradient(135deg,#4b2d1e,#8b6347);color:#fff;min-height:210px;position:relative;overflow:hidden}.balance-card:after{content:"🐻";position:absolute;right:25px;bottom:-35px;font-size:170px;opacity:.13}.balance-label{font-size:12px;letter-spacing:1px;opacity:.75}.balance-value{font-size:52px;font-weight:900;margin:8px 0}.balance-meta{display:flex;gap:30px;margin-top:20px;font-size:12px;color:#eadfd7}.balance-actions{position:absolute;right:22px;top:22px;display:flex;gap:8px}
+.section-title{font-size:18px;color:var(--brown);margin-bottom:15px}.section-title span{font-size:12px;color:var(--muted);font-weight:400;margin-left:7px}
+.progress{height:10px;background:#eceef0;border-radius:20px;overflow:hidden}.progress>div{height:100%;border-radius:20px;background:var(--gold)}
+.chart{height:210px;display:flex;align-items:end;gap:12px;padding:20px 8px 0;border-top:1px solid #f0f0f0}
+.bar{flex:1;min-width:20px;border-radius:7px 7px 0 0;background:var(--brown);position:relative}.bar:hover{opacity:.8}.bar span{position:absolute;bottom:-25px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.bar em{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--brown);font-weight:700}
+.activity{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #eee}.activity:last-child{border-bottom:0}.act-left{display:flex;gap:11px;align-items:center}.act-icon{width:40px;height:40px;border-radius:11px;background:#fff2c7;display:grid;place-items:center}.act-name{font-weight:700;font-size:14px}.act-date{font-size:11px;color:var(--muted)}.plus{color:var(--green);font-weight:800}.minus{color:var(--red);font-weight:800}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:13px 12px;border-bottom:1px solid #eee;font-size:13px}.table th{background:#fafafa;color:#666;font-size:11px;text-transform:uppercase;letter-spacing:.6px}.table tr:hover td{background:#fcfcfc}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:800}.badge.green{background:#e4f6eb;color:#187340}.badge.gold{background:#fff2c7;color:#805f00}.badge.red{background:#fde9e8;color:#a3312d}.badge.blue{background:#e7effb;color:#315b96}
+.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.product{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.2s}.product:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.product-img{height:145px;background:#f5f0eb;display:grid;place-items:center;font-size:72px}.product-body{padding:15px}.product-body h3{color:var(--brown);font-size:15px}.product-body p{font-size:12px;color:var(--muted);margin:5px 0 12px}.product-foot{display:flex;justify-content:space-between;align-items:center}.price{font-weight:900;color:var(--brown)}.stock{font-size:10px;color:var(--green);margin-bottom:8px}
+.filter-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}.filter-row input,.filter-row select,.form input,.form select,.form textarea{padding:11px 12px;border:1px solid var(--line);border-radius:9px;outline:0;background:#fff}.filter-row input:focus,.form input:focus{border-color:var(--brown)}
+.reward-card{display:flex;align-items:center;justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px}.mark-circle{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff2c7;color:#805f00;font-weight:900}.reward-info{flex:1;margin-left:15px}.reward-info h3{font-size:15px;color:var(--brown)}.reward-info p{font-size:12px;color:var(--muted)}
+.leader-row{display:grid;grid-template-columns:70px 1fr 130px 100px;align-items:center;padding:15px;border-bottom:1px solid #eee}.leader-row.header{background:var(--brown);color:#fff;border-radius:10px 10px 0 0;font-size:11px;text-transform:uppercase}.leader-row.me{background:#fff9e5}.rank{font-size:20px;font-weight:900}.student{display:flex;align-items:center;gap:10px}.student-avatar{width:36px;height:36px;border-radius:50%;background:#eadfd7;color:var(--brown);display:grid;place-items:center;font-size:12px;font-weight:800}.points{text-align:right;font-weight:900;color:var(--brown)}.average{text-align:right;font-size:12px;color:var(--muted)}
+.profile-cover{background:linear-gradient(135deg,#5b3927,#8b6347);height:150px;border-radius:18px 18px 0 0}.profile-main{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:0 25px 25px}.profile-avatar{width:95px;height:95px;border-radius:50%;background:var(--gold);color:var(--brown);border:6px solid #fff;display:grid;place-items:center;font-size:28px;font-weight:900;margin-top:-45px}.profile-name{font-size:25px;color:var(--brown);font-weight:800;margin-top:8px}.profile-sub{color:var(--muted);font-size:13px}.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:25px}.detail{background:#f7f8f9;padding:15px;border-radius:11px}.detail small{color:var(--muted)}.detail strong{display:block;margin-top:5px}
+.goal{display:flex;align-items:center;gap:20px}.goal-ring{width:100px;height:100px;border-radius:50%;background:conic-gradient(var(--gold) 86%,#eee 0);display:grid;place-items:center}.goal-ring:after{content:"";width:74px;height:74px;background:#fff;border-radius:50%;position:absolute}.goal-ring span{position:relative;z-index:2;font-weight:900;color:var(--brown)}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,15,10,.55);z-index:100;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-box{background:#fff;border-radius:18px;width:min(520px,100%);padding:25px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{color:var(--brown)}.close{border:0;background:#f1f1f1;border-radius:8px;width:34px;height:34px}.form{display:grid;gap:13px}.form label{font-size:12px;font-weight:800;color:#555}.form textarea{min-height:90px;resize:vertical}
+.toast{position:fixed;right:25px;bottom:25px;background:#302219;color:#fff;padding:13px 18px;border-radius:10px;display:none;z-index:200;font-size:13px;box-shadow:var(--shadow)}.toast.show{display:block}
+.mobile-menu{display:none}
+.footer{padding:25px 30px;color:var(--muted);font-size:11px;text-align:center}
+.kpi-mini{display:flex;gap:20px;align-items:center}.kpi-mini strong{font-size:24px;color:var(--brown)}.kpi-mini span{font-size:11px;color:var(--muted)}
+.alert{padding:13px 15px;border-radius:10px;background:#fff6d9;border:1px solid #f0d87b;font-size:12px;color:#6f5600}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick{border:1px solid var(--line);background:#fff;border-radius:12px;padding:16px;text-align:left}.quick:hover{border-color:#c7b9ad}.quick b{display:block;color:var(--brown);margin-top:7px;font-size:13px}.quick small{color:var(--muted)}
+@media(max-width:1100px){.g4,.product-grid{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}.sidebar{width:220px}.main{margin-left:220px;width:calc(100% - 220px)}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.25s;width:250px}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%}.mobile-menu{display:block;border:0;background:#fff;font-size:22px}.topbar{padding:0 16px}.search{width:190px}.page{padding:20px}.g4,.g3,.g2,.product-grid,.detail-grid,.quick-grid{grid-template-columns:1fr}.balance-actions{position:static;margin-top:20px}.balance-card{min-height:260px}.leader-row{grid-template-columns:45px 1fr 90px}.leader-row .average{display:none}.top-actions .icon-btn:first-child{display:none}}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="bear">🐻</div><div><span>Bear</span> Bucks</div></div>
+  <div class="school">SCHOOL REWARDS PLATFORM</div>
+
+  <div class="nav-title">Main</div>
+  <button class="nav-btn active" onclick="go('dashboard',this)"><span class="ico">⌂</span>Dashboard</button>
+  <button class="nav-btn" onclick="go('rewards',this)"><span class="ico">★</span>My Rewards</button>
+  <button class="nav-btn" onclick="go('tuckshop',this)"><span class="ico">🛒</span>Tuckshop</button>
+  <button class="nav-btn" onclick="go('transactions',this)"><span class="ico">↔</span>Transactions</button>
+
+  <div class="nav-title">Community</div>
+  <button class="nav-btn" onclick="go('leaderboard',this)"><span class="ico">🏆</span>Leaderboard</button>
+  <button class="nav-btn" onclick="go('achievements',this)"><span class="ico">🎖</span>Achievements</button>
+
+  <div class="nav-title">Account</div>
+  <button class="nav-btn" onclick="go('profile',this)"><span class="ico">◯</span>My Profile</button>
+  <button class="nav-btn" onclick="go('settings',this)"><span class="ico">⚙</span>Settings</button>
+
+  <div class="sidebar-bottom">
+    <div class="user-mini">
+      <div class="avatar">JN</div>
+      <div><strong>Jayden N.</strong><small>Grade 11</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+    <div class="search">⌕ <input id="globalSearch" oninput="globalSearch()" placeholder="Search Bear Bucks..."></div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" onclick="showToast('No new notifications')">🔔</button>
+    <button class="icon-btn" onclick="go('profile')">👤</button>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+  <div class="page-head">
+    <div><h1>Good afternoon, Jayden 👋</h1><p>Here is your academic and Bear Bucks overview.</p></div>
+    <button class="btn btn-primary" onclick="go('tuckshop')">Open Tuckshop</button>
+  </div>
+
+  <div class="grid g4">
+    <div class="card balance-card" style="grid-column:span 2">
+      <div class="balance-label">AVAILABLE BEAR BUCKS</div>
+      <div class="balance-value" id="balance">1 420 BB</div>
+      <div>Ready to spend at your school tuckshop.</div>
+      <div class="balance-meta"><span>Student: JN-261234</span><span>Grade 11</span><span>Rank #4</span></div>
+      <div class="balance-actions"><button class="btn btn-gold" onclick="go('tuckshop')">Spend BB</button><button class="btn btn-light" onclick="go('transactions')">History</button></div>
+    </div>
+    <div class="card stat"><div class="stat-ico">📚</div><div class="label">Academic average</div><div class="value">86%</div><div class="delta">↑ 4% this term</div></div>
+    <div class="card stat"><div class="stat-ico">🏆</div><div class="label">Leaderboard rank</div><div class="value">#4</div><div class="delta">↑ 2 places</div></div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card" style="grid-column:span 2">
+      <div class="section-title">Academic performance <span>Last 6 assessments</span></div>
+      <div class="chart" id="markChart"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Goal progress</div>
+      <div class="goal">
+        <div class="goal-ring"><span>86%</span></div>
+        <div><strong style="color:var(--brown)">90% target</strong><p style="font-size:12px;color:var(--muted);margin-top:5px">You are 4 percentage points away.</p></div>
+      </div>
+      <div style="margin-top:22px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>86%</span><span>90%</span></div><div class="progress"><div style="width:95.5%"></div></div></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <div class="section-title">Recent activity</div>
+      <div id="activityList"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Quick actions</div>
+      <div class="quick-grid">
+        <button class="quick" onclick="go('tuckshop')">🛒<b>Buy from tuckshop</b><small>Spend your BB</small></button>
+        <button class="quick" onclick="go('rewards')">⭐<b>View rewards</b><small>See how you earn</small></button>
+        <button class="quick" onclick="go('leaderboard')">🏆<b>Leaderboard</b><small>Check your rank</small></button>
+      </div>
+      <div class="alert" style="margin-top:15px">💡 Tip: Improving from 89% to 90% moves your reward from 40 BB to 60 BB.</div>
+    </div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section class="page" id="rewards">
+  <div class="page-head"><div><h1>My Rewards</h1><p>Every assessment can help you earn Bear Bucks.</p></div><button class="btn btn-gold" onclick="openModal('markModal')">Calculate reward</button></div>
+  <div class="grid g4">
+    <div class="card stat"><div class="stat-ico">💰</div><div class="label">Total earned this term</div><div class="value">+820 BB</div><div class="delta">Across 18 assessments</div></div>
+    <div class="card stat"><div class="stat-ico">🔥</div><div class="label">Current streak</div><div class="value">5</div><div class="delta">Assessments above 80%</div></div>
+    <div class="card stat"><div class="stat-ico">⭐</div><div class="label">Best mark</div><div class="value">94%</div><div class="delta">Physical Science</div></div>
+    <div class="card stat"><div class="stat-ico">🎯</div><div class="label">Next milestone</div><div class="value">1 500</div><div class="delta">80 BB away</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <div class="section-title">Reward rules</div>
+      <div class="reward-card"><div class="mark-circle">100%</div><div class="reward-info"><h3>Perfect score</h3><p>100 Bear Bucks</p></div><span class="badge gold">TOP REWARD</span></div>
+      <div class="reward-card"><div class="mark-circle">90+</div><div class="reward-info"><h3>Excellent</h3><p>60 Bear Bucks</p></div><span class="badge green">+60 BB</span></div>
+      <div class="reward-card"><div class="mark-circle">80+</div><div class="reward-info"><h3>Very good</h3><p>40 Bear Bucks</p></div><span class="badge blue">+40 BB</span></div>
+      <div class="reward-card"><div class="mark-circle">70+</div><div class="reward-info"><h3>Good progress</h3><p>20 Bear Bucks</p></div><span class="badge blue">+20 BB</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Latest academic rewards</div>
+      <div id="rewardList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TUCKSHOP -->
+<section class="page" id="tuckshop">
+  <div class="page-head"><div><h1>School Tuckshop</h1><p>Use Bear Bucks instead of cash for your purchases.</p></div><button class="btn btn-primary" onclick="openCart()">View cart (<span id="cartCount">0</span>)</button></div>
+  <div class="card" style="margin-bottom:18px">
+    <div class="filter-row">
+      <input id="shopSearch" oninput="filterShop()" placeholder="Search menu items...">
+      <select id="shopCategory" onchange="filterShop()"><option value="all">All categories</option><option value="food">Food</option><option value="drink">Drinks</option><option value="snack">Snacks</option></select>
+      <span style="margin-left:auto;padding:11px 0;font-size:12px;color:var(--muted)">Balance: <strong style="color:var(--brown)" id="shopBalance">1 420 BB</strong></span>
+    </div>
+  </div>
+  <div class="product-grid" id="products"></div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section class="page" id="transactions">
+  <div class="page-head"><div><h1>Transactions</h1><p>A complete history of your Bear Bucks activity.</p></div><button class="btn btn-light" onclick="showToast('Statement downloaded for prototype')">Download statement</button></div>
+  <div class="card">
+    <div class="filter-row"><input placeholder="Search transactions..." oninput="filterTransactions(this.value)"><select><option>All transactions</option><option>Earned</option><option>Spent</option></select></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody id="transactionTable"></tbody></table></div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="page" id="leaderboard">
+  <div class="page-head"><div><h1>Leaderboard 🏆</h1><p>Friendly competition for the top Bear Bucks spots.</p></div><button class="btn btn-gold" onclick="showToast('Leaderboard refreshed')">Refresh</button></div>
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="card stat"><div class="label">1st place</div><div class="value">1 980</div><div class="delta">Liam M.</div></div>
+    <div class="card stat"><div class="label">Your position</div><div class="value">#4</div><div class="delta">1 420 BB</div></div>
+    <div class="card stat"><div class="label">To reach #3</div><div class="value">200</div><div class="delta">BB needed</div></div>
+  </div>
+  <div class="card">
+    <div class="leader-row header"><div>Rank</div><div>Student</div><div>Average</div><div>Bear Bucks</div></div>
+    <div id="leaderboardRows"></div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section class="page" id="achievements">
+  <div class="page-head"><div><h1>Achievements 🎖</h1><p>Collect badges as you reach academic milestones.</p></div></div>
+  <div class="grid g3">
+    <div class="card"><div style="font-size:45px">🔥</div><h2 style="color:var(--brown);margin-top:10px">On Fire</h2><p style="color:var(--muted);font-size:13px">Score above 80% in 5 consecutive assessments.</p><div class="progress" style="margin-top:15px"><div style="width:100%"></div></div><small style="color:var(--green)">Completed</small></div>
+    <div class="card"><div style="font-size:45px">💯</div><h2 style="color:var(--brown);margin-top:10px">Perfect Score</h2><p style="color:var(--muted);font-size:13px">Achieve 100% in any test or exam.</p><div class="progress" style="margin-top:15px"><div style="width:0"></div></div><small style="color:var(--muted)">Not unlocked</small></div>
+    <div class="card"><div style="font-size:45px">💰</div><h2 style="color:var(--brown);margin-top:10px">Big Saver</h2><p style="color:var(--muted);font-size:13px">Reach a balance of 2 000 Bear Bucks.</p><div class="progress" style="margin-top:15px"><div style="width:71%"></div></div><small style="color:var(--muted)">1 420 / 2 000 BB</small></div>
+    <div class="card"><div style="font-size:45px">📚</div><h2 style="color:var(--brown);margin-top:10px">Scholar</h2><p style="color:var(--muted);font-size:13px">Maintain an average above 85%.</p><div class="progress" style="margin-top:15px"><div style="width:100%"></div></div><small style="color:var(--green)">Completed</small></div>
+    <div class="card"><div style="font-size:45px">🏆</div><h2 style="color:var(--brown);margin-top:10px">Top 5</h2><p style="color:var(--muted);font-size:13px">Reach the top five on the leaderboard.</p><div class="progress" style="margin-top:15px"><div style="width:100%"></div></div><small style="color:var(--green)">Completed</small></div>
+    <div class="card"><div style="font-size:45px">🛒</div><h2 style="color:var(--brown);margin-top:10px">Tuckshop Regular</h2><p style="color:var(--muted);font-size:13px">Make 10 Bear Bucks purchases.</p><div class="progress" style="margin-top:15px"><div style="width:70%"></div></div><small style="color:var(--muted)">7 / 10 purchases</small></div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+  <div class="page-head"><div><h1>My Profile</h1><p>Your school-linked Bear Bucks profile.</p></div><button class="btn btn-primary" onclick="openModal('profileModal')">Edit profile</button></div>
+  <div class="profile-cover"></div>
+  <div class="profile-main">
+    <div class="profile-avatar">JN</div>
+    <div class="profile-name">Jayden Nieuwenhuis</div>
+    <div class="profile-sub">Grade 11 • Student • Bear Bucks member since 2026</div>
+    <div class="detail-grid">
+      <div class="detail"><small>Student Number</small><strong>JN-261234</strong></div>
+      <div class="detail"><small>Grade</small><strong>Grade 11</strong></div>
+      <div class="detail"><small>School</small><strong>Bear High School</strong></div>
+      <div class="detail"><small>Academic Average</small><strong>86%</strong></div>
+      <div class="detail"><small>Bear Bucks</small><strong>1 420 BB</strong></div>
+      <div class="detail"><small>Leaderboard</small><strong>#4</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+  <div class="page-head"><div><h1>Settings ⚙</h1><p>Prototype preferences for the Bear Bucks experience.</p></div></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="section-title">Appearance</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee"><div><b>Dark mode</b><p style="font-size:11px;color:var(--muted)">Switch the interface theme.</p></div><button class="btn btn-light" onclick="toggleDark()">Toggle</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0"><div><b>Compact dashboard</b><p style="font-size:11px;color:var(--muted)">Reduce card spacing.</p></div><button class="btn btn-light" onclick="showToast('Compact mode enabled')">Enable</button></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Notifications</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee"><div><b>New rewards</b><p style="font-size:11px;color:var(--muted)">Notify me when I earn BB.</p></div><button class="btn btn-green" onclick="showToast('Rewards notifications enabled')">ON</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0"><div><b>Tuckshop specials</b><p style="font-size:11px;color:var(--muted)">Receive menu updates.</p></div><button class="btn btn-green" onclick="showToast('Tuckshop notifications enabled')">ON</button></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">Bear Bucks Prototype • School rewards concept • Demo data only • © 2026</div>
+</main>
+</div>
+
+<!-- MARK CALCULATOR MODAL -->
+<div class="modal" id="markModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Calculate Bear Bucks</h2><button class="close" onclick="closeModal('markModal')">×</button></div>
+    <div class="form">
+      <label>Assessment mark (%)</label>
+      <input id="markInput" type="number" min="0" max="100" placeholder="Enter a mark, e.g. 92">
+      <label>Subject</label>
+      <select id="subjectInput"><option>Mathematics</option><option>English</option><option>Physical Science</option><option>Afrikaans</option><option>CAT</option><option>Life Orientation</option></select>
+      <button class="btn btn-primary" onclick="calculateReward()">Calculate reward</button>
+      <div id="rewardResult"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Your Cart</h2><button class="close" onclick="closeModal('cartModal')">×</button></div>
+    <div id="cartItems"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:20px;padding-top:15px;border-top:1px solid #eee"><strong>Total</strong><strong style="color:var(--brown)" id="cartModalTotal">0 BB</strong></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:15px" onclick="checkout()">Confirm prototype purchase</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Edit Profile</h2><button class="close" onclick="closeModal('profileModal')">×</button></div>
+    <div class="form">
+      <label>Display name</label><input value="Jayden Nieuwenhuis">
+      <label>Grade</label><select><option>Grade 11</option><option>Grade 10</option><option>Grade 12</option></select>
+      <button class="btn btn-primary" onclick="closeModal('profileModal');showToast('Profile updated in prototype')">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state={
+  balance:1420,
+  cart:[],
+  transactions:[
+    {date:"09 Aug 2026",desc:"Mathematics Test — 92%",cat:"Academic reward",status:"Earned",amount:60},
+    {date:"08 Aug 2026",desc:"English Test — 85%",cat:"Academic reward",status:"Earned",amount:40},
+    {date:"07 Aug 2026",desc:"Chicken Toastie",cat:"Tuckshop",status:"Completed",amount:-45},
+    {date:"05 Aug 2026",desc:"Physical Science — 94%",cat:"Academic reward",status:"Earned",amount:60},
+    {date:"04 Aug 2026",desc:"Soft Drink",cat:"Tuckshop",status:"Completed",amount:-25},
+    {date:"01 Aug 2026",desc:"CAT Test — 88%",cat:"Academic reward",status:"Earned",amount:40},
+    {date:"30 Jul 2026",desc:"Burger",cat:"Tuckshop",status:"Completed",amount:-80},
+    {date:"28 Jul 2026",desc:"Afrikaans Test — 78%",cat:"Academic reward",status:"Earned",amount:20}
+  ],
+  products:[
+    {name:"Chicken Toastie",price:45,cat:"food",emoji:"🥪",desc:"Toasted chicken and cheese.",stock:18},
+    {name:"Beef Burger",price:80,cat:"food",emoji:"🍔",desc:"School tuckshop beef burger.",stock:11},
+    {name:"Soft Drink",price:25,cat:"drink",emoji:"🥤",desc:"Cold 330ml soft drink.",stock:24},
+    {name:"Chocolate",price:30,cat:"snack",emoji:"🍫",desc:"Chocolate bar.",stock:16},
+    {name:"Apple",price:20,cat:"snack",emoji:"🍎",desc:"Fresh school snack.",stock:14},
+    {name:"Cookie",price:20,cat:"snack",emoji:"🍪",desc:"Chocolate chip cookie.",stock:22},
+    {name:"Fruit Juice",price:35,cat:"drink",emoji:"🧃",desc:"Refreshing fruit juice.",stock:13},
+    {name:"Popcorn",price:25,cat:"snack",emoji:"🍿",desc:"Light salted popcorn.",stock:20}
+  ]
+};
+
+function go(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=document.getElementById(id); if(page) page.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  else document.querySelectorAll(".nav-btn").forEach(b=>{if((b.getAttribute("onclick")||"").includes("'"+id+"'"))b.classList.add("active")});
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.getElementById("sidebar").classList.remove("open");
+}
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function money(n){return n.toLocaleString()+" BB"}
+
+function renderChart(){
+  const data=[74,82,78,92,85,94];
+  document.getElementById("markChart").innerHTML=data.map((v,i)=>`<div class="bar" style="height:${v*1.45}px"><em>${v}%</em><span>${["Math","Eng","Afr","CAT","LO","Sci"][i]}</span></div>`).join("");
+}
+function renderActivity(){
+  const list=document.getElementById("activityList");
+  list.innerHTML=state.transactions.slice(0,5).map(t=>`<div class="activity"><div class="act-left"><div class="act-icon">${t.amount>0?"📚":"🛒"}</div><div><div class="act-name">${t.desc}</div><div class="act-date">${t.date}</div></div></div><div class="${t.amount>0?"plus":"minus"}">${t.amount>0?"+":""}${t.amount} BB</div></div>`).join("");
+}
+function renderRewards(){
+  const arr=state.transactions.filter(x=>x.amount>0).slice(0,5);
+  document.getElementById("rewardList").innerHTML=arr.map(x=>`<div class="activity"><div class="act-left"><div class="act-icon">📚</div><div><div class="act-name">${x.desc}</div><div class="act-date">${x.date}</div></div></div><div class="plus">+${x.amount} BB</div></div>`).join("");
+}
+function renderTransactions(filter=""){
+  const rows=state.transactions.filter(x=>x.desc.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById("transactionTable").innerHTML=rows.map(t=>`<tr><td>${t.date}</td><td><strong>${t.desc}</strong></td><td>${t.cat}</td><td><span class="badge ${t.amount>0?"green":"blue"}">${t.status}</span></td><td style="text-align:right;font-weight:800;color:${t.amount>0?"var(--green)":"var(--red)"}">${t.amount>0?"+":""}${t.amount} BB</td></tr>`).join("");
+}
+function filterTransactions(v){renderTransactions(v)}
+function renderProducts(){
+  const q=(document.getElementById("shopSearch")?.value||"").toLowerCase();
+  const cat=document.getElementById("shopCategory")?.value||"all";
+  const data=state.products.filter(p=>(cat==="all"||p.cat===cat)&&p.name.toLowerCase().includes(q));
+  document.getElementById("products").innerHTML=data.map((p,i)=>`<div class="product"><div class="product-img">${p.emoji}</div><div class="product-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="stock">${p.stock} available</div><div class="product-foot"><span class="price">${p.price} BB</span><button class="btn btn-primary" style="padding:8px 11px;font-size:11px" onclick="addCart(${state.products.indexOf(p)})">Add to cart</button></div></div></div>`).join("");
+}
+function filterShop(){renderProducts()}
+function addCart(index){
+  const p=state.products[index];
+  if(p.stock<=0){showToast("This item is out of stock");return}
+  state.cart.push(p);renderCartCount();showToast(p.name+" added to cart");
+}
+function renderCartCount(){document.getElementById("cartCount").textContent=state.cart.length}
+function openCart(){
+  const box=document.getElementById("cartItems");
+  if(!state.cart.length) box.innerHTML='<div class="alert">Your cart is empty. Add an item from the tuckshop.</div>';
+  else box.innerHTML=state.cart.map((p,i)=>`<div class="activity"><div><strong>${p.emoji} ${p.name}</strong><div class="act-date">${p.price} BB</div></div><button class="btn btn-light" onclick="removeCart(${i})">Remove</button></div>`).join("");
+  document.getElementById("cartModalTotal").textContent=money(state.cart.reduce((a,p)=>a+p.price,0));
+  openModal("cartModal");
+}
+function removeCart(i){state.cart.splice(i,1);renderCartCount();openCart()}
+function checkout(){
+  if(!state.cart.length){showToast("Cart is empty");return}
+  const total=state.cart.reduce((a,p)=>a+p.price,0);
+  if(total>state.balance){showToast("Not enough Bear Bucks");return}
+  state.balance-=total;
+  state.cart.forEach(p=>{p.stock=Math.max(0,p.stock-1)});
+  state.transactions.unshift({date:"09 Aug 2026",desc:state.cart.map(p=>p.name).join(", "),cat:"Tuckshop",status:"Completed",amount:-total});
+  document.getElementById("balance").textContent=money(state.balance);
+  document.getElementById("shopBalance").textContent=money(state.balance);
+  state.cart=[];
+  renderCartCount();renderActivity();renderTransactions();renderProducts();
+  closeModal("cartModal");showToast("Prototype purchase completed • "+total+" BB spent");
+}
+function calculateReward(){
+  const mark=Number(document.getElementById("markInput").value);
+  const subject=document.getElementById("subjectInput").value;
+  if(isNaN(mark)||mark<0||mark>100){document.getElementById("rewardResult").innerHTML='<div class="alert">Enter a mark between 0 and 100.</div>';return}
+  let reward=mark===100?100:mark>=90?60:mark>=80?40:mark>=70?20:0;
+  document.getElementById("rewardResult").innerHTML=`<div class="alert" style="margin-top:8px"><strong>${subject}: ${mark}%</strong><br>You would earn <strong>${reward} Bear Bucks</strong> under this prototype reward system.</div>`;
+}
+function renderLeaderboard(){
+  const data=[
+    ["🥇","Liam M.","Grade 11","91%",1980],
+    ["🥈","Ethan P.","Grade 11","89%",1750],
+    ["🥉","Noah S.","Grade 10","88%",1620],
+    ["4","Jayden N.","Grade 11","86%",1420],
+    ["5","Daniel K.","Grade 10","84%",1350],
+    ["6","Mia R.","Grade 11","83%",1290],
+    ["7","Oliver T.","Grade 10","81%",1210],
+    ["8","Aiden C.","Grade 11","80%",1160]
+  ];
+  document.getElementById("leaderboardRows").innerHTML=data.map(x=>`<div class="leader-row ${x[1].startsWith("Jayden")?"me":""}"><div class="rank">${x[0]}</div><div class="student"><div class="student-avatar">${x[1].split(" ").map(s=>s[0]).join("")}</div><div><strong>${x[1]}</strong><small style="display:block;color:var(--muted);font-size:10px">${x[2]}</small></div></div><div class="average">${x[3]}</div><div class="points">${x[4].toLocaleString()} BB</div></div>`).join("");
+}
+function globalSearch(){
+  const q=document.getElementById("globalSearch").value.toLowerCase().trim();
+  if(!q)return;
+  if(q.includes("tuck")||q.includes("food"))go("tuckshop");
+  else if(q.includes("reward")||q.includes("mark"))go("rewards");
+  else if(q.includes("rank")||q.includes("leader"))go("leaderboard");
+  else if(q.includes("profile"))go("profile");
+}
+function toggleDark(){
+  const dark=document.body.dataset.dark==="1";
+  document.body.dataset.dark=dark?"0":"1";
+  if(!dark){
+    document.documentElement.style.setProperty("--bg","#16181b");
+    document.documentElement.style.setProperty("--card","#202327");
+    document.documentElement.style.setProperty("--text","#f3f3f3");
+    document.documentElement.style.setProperty("--muted","#a6abb2");
+    document.documentElement.style.setProperty("--line","#34383d");
+    document.body.style.color="#f3f3f3";
+    showToast("Dark mode enabled");
+  }else{
+    location.reload();
+  }
+}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("show")}));
+renderChart();renderActivity();renderRewards();renderTransactions();renderProducts();renderLeaderboard();
+</script>
+</body>
+</html>
+
